@@ -26,8 +26,7 @@ fn part2(counts: &[(u32, u32)]) -> u32 {
 
 pub fn solve() -> SolutionPair {
     let ids = read_and_parse("inputs/day01.txt");
-    let mut counts: Vec<(u32, u32)> = (0..1000)
-        .map(|id| (id, 0)).collect();    
+    let mut counts: [(u32, u32); 1000] = std::array::from_fn(|id| (id as u32, 0));    
     for id in &ids {
         counts[*id as usize].1 += 1;
     }
