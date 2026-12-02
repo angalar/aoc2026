@@ -41,21 +41,20 @@ fn part1(path: &[i8]) -> u32 {
         .sum();
     distance(0, path[0]) + path_dist
 }
-fn part2(counts: &[u32]) -> u32 {
-    let sum: u32 = counts.iter().sum();
+fn part2(counts: &[u32], path_len: u32) -> u32 {
     let last_color = [1, 2, 3, 4, 5, 0]
         .into_iter()
         .find(|&c| counts[c] > 0)
         .map(|c| if c == 0 { 6 } else { c as u32 })
         .unwrap();
-    6 * sum - 6 + last_color
+    6 * (path_len - 1) + last_color
 }
 
 pub fn solve() -> SolutionPair {
     let path = read_and_parse("inputs/day02.txt");
     let counts = count_colors(&path);
     let sol1 = part1(&path);
-    let sol2 = part2(&counts);
+    let sol2 = part2(&counts, path.len() as u32);
 
     (Solution::from(sol1), Solution::from(sol2))
 }
@@ -80,7 +79,7 @@ mod tests {
             .for_each(|(input, &expected)| {
                 let path: Vec<i8> = input.bytes().map(color_to_i8).collect();
                 let counts = count_colors(&path);
-                let result = part2(&counts);
+                let result = part2(&counts, path.len() as u32);
                 assert_eq!(result, expected, "Failed for input: {}", input);
             });
     }
