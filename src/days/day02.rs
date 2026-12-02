@@ -43,7 +43,12 @@ fn part1(path: &[i8]) -> u32 {
 }
 fn part2(counts: &[u32]) -> u32 {
     let sum: u32 = counts.iter().sum();
-    6 * sum - 5
+    let last_color = [1, 2, 3, 4, 5, 0]
+        .into_iter()
+        .find(|&c| counts[c] > 0)
+        .map(|c| if c == 0 { 6 } else { c as u32 })
+        .unwrap();
+    6 * sum - 6 + last_color
 }
 
 pub fn solve() -> SolutionPair {
@@ -53,4 +58,31 @@ pub fn solve() -> SolutionPair {
     let sol2 = part2(&counts);
 
     (Solution::from(sol1), Solution::from(sol2))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    static INPUTS: [&str; 5] = [
+        "rybryb",
+        "vrvbvg",
+        "groovyyoyo",
+        "roygbvroygbvroygbv",
+        "rrrrrr"
+    ];
+    static EXPECTED: [u32; 5] = [32, 33, 55, 103, 36];
+
+    #[test]
+    fn test_part2() {
+        INPUTS.iter()
+            .zip(EXPECTED.iter())
+            .for_each(|(input, &expected)| {
+                let path: Vec<i8> = input.bytes().map(color_to_i8).collect();
+                let counts = count_colors(&path);
+                let result = part2(&counts);
+                assert_eq!(result, expected, "Failed for input: {}", input);
+            });
+    }
+
 }
