@@ -22,12 +22,15 @@ impl Field {
 
 fn have_square(p1: Point, p2: Point, forest: &Grid<Field>) -> bool {
     let delta_x = p2.x - p1.x;
-    let delta_y = p2.y - p1.y;
-    let delta = Point::new(-delta_y, delta_x);
+    let delta_y = p1.y - p2.y;
+    let delta = Point::new(delta_y, delta_x);
     let p3 = p1 + delta;
+    if forest.get(p3) != Some(&Tree) {
+        return false;
+    }
     let p4 = p2 + delta;
 
-    matches!((forest.get(p3), forest.get(p4)), (Some(Tree), Some(Tree)))
+    matches!(forest.get(p4), Some(Tree))
 }
 
 fn solve_both(forest: &Grid<Field>) -> (u32, u32) {
@@ -40,17 +43,13 @@ fn solve_both(forest: &Grid<Field>) -> (u32, u32) {
     let mut count2 = 0;
 
     for i in 0..trees.len() {
+        let p1 = trees[i];
         for j in i + 1..trees.len() {
-            let p1 = trees[i];
             let p2 = trees[j];
-            if p2.x <= p1.x {
-                continue;
-            }
-            if have_square(p1, p2, forest) {
-                count2 += 1;
-                if p1.y == p2.y {
-                    count1 += 1;
-                }
+            if p2.x > p1.x {
+                let is_square = have_square(p1, p2, forest);
+                count1 += u32::from(is_square && p1.y == p2.y);
+                count2 += u32::from(is_square);
             }
         }
     }
