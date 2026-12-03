@@ -1,5 +1,5 @@
-use std::iter::Enumerate;
 use std::fmt::Display;
+use std::iter::Enumerate;
 use std::ops::{Index, IndexMut};
 use std::slice::Iter;
 
@@ -22,7 +22,11 @@ pub struct GridEnumerate<'a, T> {
 impl<T> Grid<T> {
     pub fn from_data(width: usize, height: usize, data: Vec<T>) -> Self {
         assert_eq!(width * height, data.len());
-        Self { width, height, data }
+        Self {
+            width,
+            height,
+            data,
+        }
     }
     pub fn map_from_str(s: &str, f: impl Fn(char) -> T) -> Self {
         let width = s.lines().next().unwrap().len();
@@ -37,7 +41,12 @@ impl<T> Grid<T> {
     }
     pub fn get(&self, p: Point) -> Option<&T> {
         if self.is_in_bounds(p) {
-            Some(&self[p])
+            unsafe {
+                Some(
+                    self.data
+                        .get_unchecked(p.y as usize * self.width + p.x as usize),
+                )
+            }
         } else {
             None
         }
@@ -50,7 +59,7 @@ impl<T> Grid<T> {
     pub fn iter(&self) -> impl Iterator<Item = &T> {
         self.data.iter()
     }
-    pub fn enumerate(&self) -> GridEnumerate<'_,T> {
+    pub fn enumerate(&self) -> GridEnumerate<'_, T> {
         GridEnumerate {
             iter: self.data.iter().enumerate(),
             mat: self,
@@ -72,7 +81,11 @@ impl<T> Grid<T> {
 impl<T: Copy> Grid<T> {
     pub fn new(width: usize, height: usize, default: T) -> Self {
         let data = vec![default; width * height];
-        Self { width, height, data }
+        Self {
+            width,
+            height,
+            data,
+        }
     }
     pub fn get_or(&self, p: Point, default: T) -> T {
         self.get(p).copied().unwrap_or(default)
@@ -81,14 +94,10 @@ impl<T: Copy> Grid<T> {
 
 impl<T: PartialEq> Grid<T> {
     pub fn find(&self, elem: &T) -> Option<Point> {
-        self.enumerate()
-            .find(|&x| x.1 == elem)
-            .map(|x| x.0)
+        self.enumerate().find(|&x| x.1 == elem).map(|x| x.0)
     }
     pub fn find_all<'a>(&'a self, elem: &'a T) -> impl Iterator<Item = Point> + 'a {
-        self.enumerate()
-            .filter(move |&x| x.1 == elem)
-            .map(|x| x.0)
+        self.enumerate().filter(move |&x| x.1 == elem).map(|x| x.0)
     }
 }
 
@@ -110,8 +119,10 @@ impl<T, I: PrimInt + Display> Index<(I, I)> for Grid<T> {
 
     fn index(&self, (x, y): (I, I)) -> &Self::Output {
         let i = self.index(
-            x.to_usize().unwrap_or_else(|| panic!("x out of bounds: {}", x)),
-            y.to_usize().unwrap_or_else(|| panic!("y out of bounds: {}", y)),
+            x.to_usize()
+                .unwrap_or_else(|| panic!("x out of bounds: {}", x)),
+            y.to_usize()
+                .unwrap_or_else(|| panic!("y out of bounds: {}", y)),
         );
         &self.data[i]
     }
@@ -120,8 +131,10 @@ impl<T, I: PrimInt + Display> Index<(I, I)> for Grid<T> {
 impl<T, I: PrimInt + Display> IndexMut<(I, I)> for Grid<T> {
     fn index_mut(&mut self, (x, y): (I, I)) -> &mut Self::Output {
         let i = self.index(
-            x.to_usize().unwrap_or_else(|| panic!("x out of bounds: {}", x)),
-            y.to_usize().unwrap_or_else(|| panic!("y out of bounds: {}", y)),
+            x.to_usize()
+                .unwrap_or_else(|| panic!("x out of bounds: {}", x)),
+            y.to_usize()
+                .unwrap_or_else(|| panic!("y out of bounds: {}", y)),
         );
         &mut self.data[i]
     }
