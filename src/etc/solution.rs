@@ -1,5 +1,5 @@
-use std::fmt::{Display, Formatter, Result };
 use Solution::*;
+use std::fmt::{Display, Formatter, Result};
 
 #[derive(Clone)]
 pub enum Solution {
@@ -45,7 +45,7 @@ macro_rules! impl_from {
                 Self::$kind_(sol)
             }
         }
-    }
+    };
 }
 
 impl_from!(i8, I8);

@@ -1,7 +1,7 @@
-use std::fmt::Display;
-use std::ops::{Add, Sub, Mul, AddAssign, SubAssign, MulAssign, Neg};
-use num_traits::PrimInt;
 use super::Grid;
+use num_traits::PrimInt;
+use std::fmt::Display;
+use std::ops::{Add, AddAssign, Mul, MulAssign, Neg, Sub, SubAssign};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
 pub struct Point {
@@ -23,7 +23,7 @@ impl Point {
         Self { x: 0, y: 1 }
     }
     pub const fn unit_left() -> Self {
-        Self { x: -1, y: 0 } 
+        Self { x: -1, y: 0 }
     }
     pub const fn unit_right() -> Self {
         Self { x: 1, y: 0 }
@@ -49,15 +49,15 @@ impl Point {
         (dx * dx + dy * dy).sqrt()
     }
     pub fn neighbors(&self) -> Vec<Self> {
-        vec![
-            self.up(),
-            self.down(),
-            self.left(),
-            self.right(),
-        ]
+        vec![self.up(), self.down(), self.left(), self.right()]
     }
-    pub fn neighbors_in_bounds<'a, T>(&self, grid: &'a Grid<T>) -> impl IntoIterator<Item = Self> + 'a {
-        self.neighbors().into_iter().filter(move |p| grid.is_in_bounds(*p))
+    pub fn neighbors_in_bounds<'a, T>(
+        &self,
+        grid: &'a Grid<T>,
+    ) -> impl IntoIterator<Item = Self> + 'a {
+        self.neighbors()
+            .into_iter()
+            .filter(move |p| grid.is_in_bounds(*p))
     }
     pub fn neighbors_diagonal(&self) -> Vec<Self> {
         vec![
@@ -71,19 +71,24 @@ impl Point {
             self.down().right(),
         ]
     }
-    pub fn neighbors_diagonal_in_bounds<'a, T>(&self, grid: &'a Grid<T>) -> impl IntoIterator<Item = Self> + 'a {
-        self.neighbors_diagonal().into_iter().filter(move |p| grid.is_in_bounds(*p))
+    pub fn neighbors_diagonal_in_bounds<'a, T>(
+        &self,
+        grid: &'a Grid<T>,
+    ) -> impl IntoIterator<Item = Self> + 'a {
+        self.neighbors_diagonal()
+            .into_iter()
+            .filter(move |p| grid.is_in_bounds(*p))
     }
 }
 
 impl<I: PrimInt + Display> From<(I, I)> for Point {
     fn from((x, y): (I, I)) -> Self {
-        let x = x.to_isize().unwrap_or_else(
-            || panic!("Value out of range for isize")
-        );
-        let y = y.to_isize().unwrap_or_else(
-            || panic!("Value out of range for isize")
-        );
+        let x = x
+            .to_isize()
+            .unwrap_or_else(|| panic!("Value out of range for isize"));
+        let y = y
+            .to_isize()
+            .unwrap_or_else(|| panic!("Value out of range for isize"));
         Self::new(x, y)
     }
 }

@@ -4,9 +4,8 @@
 mod days;
 mod etc;
 
+use days::{day01, day02, day03, day04, day05, day06, day07, day08, day09, day10, day11, day12};
 use etc::solution::Solution;
-use days::{day01, day02, day03, day04, day05, day06, day07, day08, day09, day10,
-           day11, day12};
 use std::env;
 use std::time::Instant;
 
@@ -29,7 +28,7 @@ fn main() {
 
         let start = Instant::now();
         let (part1, part2) = func();
-        let duration = start.elapsed().as_nanos() as f64 / 1_000_000.0;     
+        let duration = start.elapsed().as_nanos() as f64 / 1_000_000.0;
         println!("\n=== Day {:02} ===", day);
         println!("  . Part 1: {part1}");
         println!("  . Part 2: {part2}");

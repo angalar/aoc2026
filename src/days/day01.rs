@@ -10,14 +10,11 @@ fn read_and_parse(path: &str) -> Vec<u32> {
 }
 
 fn part1(counts: &[(u32, u32)]) -> u32 {
-    counts.iter()
-        .rev()
-        .take(3)
-        .map(|&(id, _)| id)
-        .product()
+    counts.iter().rev().take(3).map(|&(id, _)| id).product()
 }
 fn part2(counts: &[(u32, u32)]) -> u32 {
-    counts.iter()
+    counts
+        .iter()
         .filter(|&&(_, count)| count > 0)
         .take(3)
         .map(|&(id, _)| id)
@@ -26,7 +23,7 @@ fn part2(counts: &[(u32, u32)]) -> u32 {
 
 pub fn solve() -> SolutionPair {
     let ids = read_and_parse("inputs/day01.txt");
-    let mut counts: [(u32, u32); 1000] = std::array::from_fn(|id| (id as u32, 0));    
+    let mut counts: [(u32, u32); 1000] = std::array::from_fn(|id| (id as u32, 0));
     for id in &ids {
         counts[*id as usize].1 += 1;
     }

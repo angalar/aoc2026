@@ -41,9 +41,7 @@ fn read_and_parse(path: &str) -> Vec<i8> {
 }
 
 fn part1(path: &[i8]) -> u32 {
-    let path_dist: u32 = path.windows(2)
-        .map(|w| distance(w[0], w[1]))
-        .sum();
+    let path_dist: u32 = path.windows(2).map(|w| distance(w[0], w[1])).sum();
     distance(0, path[0]) + path_dist
 }
 fn part2(path: &[i8]) -> usize {
@@ -67,13 +65,14 @@ mod tests {
         "vrvbvg",
         "groovyyoyo",
         "roygbvroygbvroygbv",
-        "rrrrrr"
+        "rrrrrr",
     ];
     static EXPECTED: [usize; 5] = [32, 33, 55, 103, 36];
 
     #[test]
     fn test_part2() {
-        INPUTS.iter()
+        INPUTS
+            .iter()
             .zip(EXPECTED.iter())
             .for_each(|(input, &expected)| {
                 let path: Vec<i8> = input.bytes().map(color_to_i8).collect();
@@ -81,5 +80,4 @@ mod tests {
                 assert_eq!(result, expected, "Failed for input: {}", input);
             });
     }
-
 }
