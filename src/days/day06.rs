@@ -1,48 +1,52 @@
 use crate::{Solution, SolutionPair};
-use std::collections::hash_map::Entry;
-use std::collections::{HashMap, VecDeque};
+use std::collections::VecDeque;
 use std::fs::read_to_string;
 
 static COORDINATES: [(i32, i32); 4] = [(0, 0), (47, 30), (29, 59), (56, 35)];
 
-fn read_and_parse(path: &str) -> HashMap<u32, Vec<u32>> {
-    let mut result: HashMap<u32, Vec<u32>> = HashMap::new();
+fn add_edge(map: &mut [[i32; 4]; 2027], node1: usize, node2: usize) {
+    let pos1 = map[node1].iter().position(|&n| n == i32::MAX).unwrap();
+    map[node1][pos1] = node2 as i32;
+
+    let pos2 = map[node2].iter().position(|&n| n == i32::MAX).unwrap();
+    map[node2][pos2] = node1 as i32;
+}
+
+fn read_and_parse(path: &str) -> [[i32; 4]; 2027] {
+    let mut result: [[i32; 4]; 2027] = [[i32::MAX; 4]; 2027];
     read_to_string(path)
         .expect("Failed to read file")
         .lines()
         .filter(|line| !line.is_empty())
         .for_each(|line| {
             let (node, neighbors) = line.split_once('-').unwrap();
-            let node: u32 = node.parse().unwrap();
-            let neighbors: Vec<u32> = neighbors.split(',').map(|s| s.parse().unwrap()).collect();
-            result.entry(node).or_default().extend(neighbors.clone());
-            neighbors.iter().for_each(|&neighbor| {
-                result.entry(neighbor).or_default().push(node);
-            })
+            let node: usize = node.parse().unwrap();
+            neighbors
+                .split(',')
+                .map(|n| n.parse::<usize>().unwrap())
+                .for_each(|neighbor| add_edge(&mut result, node, neighbor));
         });
-
-    result.iter_mut().for_each(|(_, neighbors)| {
-        neighbors.sort_unstable();
-        neighbors.dedup();
-    });
 
     result
 }
 
-fn get_distances(map: &HashMap<u32, Vec<u32>>, start: u32) -> HashMap<u32, u32> {
-    let mut distances: HashMap<u32, u32> = HashMap::with_capacity(map.len());
-    let mut queue: VecDeque<(u32, u32)> = VecDeque::with_capacity(map.len());
+fn get_distances(map: &[[i32; 4]; 2027], start: usize) -> [u32; 2027] {
+    let mut distances: [u32; 2027] = [u32::MAX; 2027];
+    let mut queue: VecDeque<usize> = VecDeque::with_capacity(2027);
 
-    queue.push_back((start, 0));
-    distances.insert(start, 0);
+    queue.push_back(start);
+    distances[start] = 0;
 
-    while let Some((current, distance)) = queue.pop_front() {
-        if let Some(neighbors) = map.get(&current) {
-            for &neighbor in neighbors {
-                if let Entry::Vacant(e) = distances.entry(neighbor) {
-                    e.insert(distance + 1);
-                    queue.push_back((neighbor, distance + 1));
-                }
+    while let Some(current) = queue.pop_front() {
+        let current_distance = distances[current];
+        for &neighbor in map[current].iter() {
+            if neighbor == i32::MAX {
+                break;
+            }
+            let neighbor = neighbor as usize;
+            if distances[neighbor] == u32::MAX {
+                distances[neighbor] = current_distance + 1;
+                queue.push_back(neighbor);
             }
         }
     }
@@ -51,12 +55,12 @@ fn get_distances(map: &HashMap<u32, Vec<u32>>, start: u32) -> HashMap<u32, u32> 
 }
 
 fn get_relative_coordinates(
-    distances1: &HashMap<u32, u32>,
-    distances2: &HashMap<u32, u32>,
-    target: u32,
+    distances1: &[u32; 2027],
+    distances2: &[u32; 2027],
+    target: usize,
 ) -> (i32, i32) {
-    let distance1 = *distances1.get(&target).unwrap() as i32;
-    let distance2 = *distances2.get(&target).unwrap() as i32;
+    let distance1 = distances1[target] as i32;
+    let distance2 = distances2[target] as i32;
     let ry = (distance1 + distance2 - 40) / 2;
     let rx = distance1 - ry;
 
@@ -77,16 +81,17 @@ fn transform((x, y): (i32, i32), symmetry: u32) -> (i32, i32) {
     }
 }
 
-fn part1(distances1: &HashMap<u32, u32>, distances2: &HashMap<u32, u32>) -> u32 {
+fn part1(distances1: &[u32; 2027], distances2: &[u32; 2027]) -> u32 {
     distances1
         .iter()
+        .enumerate()
         .filter(|&(_, &d)| d == 40)
-        .find(|(node, _)| *distances2.get(node).unwrap() == 40)
-        .map(|(&node, _)| node)
+        .find(|&(node, _)| distances2[node] == 40)
+        .map(|(node, _)| node as u32)
         .unwrap()
 }
 
-fn part2(distances1: &HashMap<u32, u32>, distances2: &HashMap<u32, u32>) -> String {
+fn part2(distances1: &[u32; 2027], distances2: &[u32; 2027]) -> String {
     let relative_coord: [(i32, i32); 4] = [
         (0, 0),
         get_relative_coordinates(distances1, distances2, 1),
@@ -122,15 +127,20 @@ fn part2(distances1: &HashMap<u32, u32>, distances2: &HashMap<u32, u32>) -> Stri
 
 pub fn solve() -> SolutionPair {
     let map = read_and_parse("inputs/day06.txt");
-    let corners: Vec<u32> = map
+    let first_corner = map
         .iter()
-        .filter(|(_, neighbors)| neighbors.len() == 2)
-        .map(|(&node, _)| node)
-        .collect();
-    let distances1 = get_distances(&map, corners[0]);
-    let second_corner = *corners
+        .enumerate()
+        .filter(|&(_, neighbors)| neighbors[0] != i32::MAX)
+        .find(|&(_, neighbors)| neighbors[2] == i32::MAX)
+        .map(|(node, _)| node)
+        .unwrap();
+    let distances1 = get_distances(&map, first_corner);
+    let second_corner = map
         .iter()
-        .find(|&&corner| *distances1.get(&corner).unwrap() == 40)
+        .enumerate()
+        .filter(|&(_, neighbors)| neighbors[0] != i32::MAX)
+        .find(|&(node, neighbors)| neighbors[2] == i32::MAX && distances1[node] == 40)
+        .map(|(node, _)| node)
         .unwrap();
     let distances2 = get_distances(&map, second_corner);
     let sol1 = part1(&distances1, &distances2);
