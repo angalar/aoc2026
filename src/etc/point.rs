@@ -222,10 +222,10 @@ pub struct Pointf {
 }
 
 impl Pointf {
-    fn new(x: f64, y: f64) -> Self {
+    pub fn new(x: f64, y: f64) -> Self {
         Self { x, y }
     }
-    fn print_rounded(&self) -> String {
+    pub fn print_rounded(&self) -> String {
         format!("{:0},{:0}", self.x.round(), self.y.round())
     }
 }
