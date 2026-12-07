@@ -1,7 +1,7 @@
 use super::Grid;
 use num_traits::PrimInt;
 use std::fmt::Display;
-use std::ops::{Add, AddAssign, Mul, MulAssign, Neg, Sub, SubAssign};
+use std::ops::{Add, AddAssign, Div, DivAssign, Mul, MulAssign, Neg, Sub, SubAssign};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
 pub struct Point {
@@ -212,5 +212,79 @@ impl Neg for &Point {
     type Output = Point;
     fn neg(self) -> Point {
         Point::new(-self.x, -self.y)
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Default)]
+pub struct Pointf {
+    pub x: f64,
+    pub y: f64,
+}
+
+impl Pointf {
+    fn new(x: f64, y: f64) -> Self {
+        Self { x, y }
+    }
+    fn print_rounded(&self) -> String {
+        format!("{:0},{:0}", self.x.round(), self.y.round())
+    }
+}
+
+impl Add for Pointf {
+    type Output = Self;
+    fn add(self, other: Self) -> Self {
+        Self::new(self.x + other.x, self.y + other.y)
+    }
+}
+
+impl AddAssign for Pointf {
+    fn add_assign(&mut self, other: Self) {
+        *self = *self + other;
+    }
+}
+
+impl Sub for Pointf {
+    type Output = Self;
+    fn sub(self, other: Self) -> Self {
+        Self::new(self.x - other.x, self.y - other.y)
+    }
+}
+
+impl SubAssign for Pointf {
+    fn sub_assign(&mut self, other: Self) {
+        *self = *self - other;
+    }
+}
+
+impl Mul<f64> for Pointf {
+    type Output = Self;
+    fn mul(self, scalar: f64) -> Self {
+        Self::new(self.x * scalar, self.y * scalar)
+    }
+}
+
+impl MulAssign<f64> for Pointf {
+    fn mul_assign(&mut self, scalar: f64) {
+        *self = *self * scalar;
+    }
+}
+
+impl Neg for Pointf {
+    type Output = Self;
+    fn neg(self) -> Self {
+        Self::new(-self.x, -self.y)
+    }
+}
+
+impl Div<f64> for Pointf {
+    type Output = Self;
+    fn div(self, scalar: f64) -> Self {
+        Self::new(self.x / scalar, self.y / scalar)
+    }
+}
+
+impl DivAssign<f64> for Pointf {
+    fn div_assign(&mut self, scalar: f64) {
+        *self = *self / scalar;
     }
 }
