@@ -51,6 +51,18 @@ impl<T> Grid<T> {
             None
         }
     }
+    pub fn get_mut(&mut self, p: Point) -> Option<&mut T> {
+        if self.is_in_bounds(p) {
+            unsafe {
+                Some(
+                    self.data
+                        .get_unchecked_mut(p.y as usize * self.width + p.x as usize),
+                )
+            }
+        } else {
+            None
+        }
+    }
     pub fn is_in_bounds(&self, p: Point) -> bool {
         let bounds_x = self.width as isize;
         let bounds_y = self.height as isize;
