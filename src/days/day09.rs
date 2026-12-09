@@ -1,6 +1,5 @@
 use crate::{Solution, SolutionPair};
 use std::fs::read_to_string;
-use std::sync::TryLockError::Poisoned;
 use crate::etc::grid::Grid;
 use crate::etc::point::Point;
 use std::collections::VecDeque;
