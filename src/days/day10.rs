@@ -1,6 +1,7 @@
 use crate::etc::grid::Grid;
 use crate::etc::point::Point;
 use crate::{Solution, SolutionPair};
+use rayon::prelude::*;
 use rustc_hash::FxHashMap;
 use std::cmp::Reverse;
 use std::collections::{BinaryHeap, VecDeque};
@@ -13,7 +14,7 @@ fn read_and_parse(path: &str) -> Vec<(Grid<usize>, Vec<Point>)> {
         .map(|s| Grid::map_from_str(s, |c| c as u8))
         .collect();
     grids
-        .into_iter()
+        .into_par_iter()
         .map(|grid| {
             let starts: Vec<Point> = grid.find_all(&b'@').collect();
             let ends: Vec<Point> = grid.find_all(&b'S').collect();
@@ -147,7 +148,7 @@ fn part1(data: &[(Grid<usize>, Vec<Point>)]) -> usize {
         .product()
 }
 fn part2(data: &[(Grid<usize>, Vec<Point>)]) -> usize {
-    data.iter()
+    data.par_iter()
         .map(|(distances, starts)| get_optional(distances, starts))
         .product()
 }
