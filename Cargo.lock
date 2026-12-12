@@ -7,6 +7,7 @@ name = "aoc_template"
 version = "0.1.0"
 dependencies = [
  "num-traits",
+ "rustc-hash",
 ]
 
 [[package]]
@@ -23,3 +24,9 @@ checksum = "071dfc062690e90b734c0b2273ce72ad0ffa95f0c74596bc250dcfd960262841"
 dependencies = [
  "autocfg",
 ]
+
+[[package]]
+name = "rustc-hash"
+version = "2.1.4"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "ca420ddf5554e546a707e0ecb8bd311d505ee00b40982a7064b8bdc48aa59336"
